@@ -1,6 +1,7 @@
 import useStdoutDimensions from "@hooks/useStdoutDimensions";
 import { Box, render, Text, useInput } from "ink";
 import { useState } from "react";
+import { ChessBoard } from "./components.tsx/chessBoard";
 import Fullscreen from "./fullscreen";
 
 export default function App() {
@@ -31,6 +32,7 @@ export default function App() {
 			alignItems="center"
 			justifyContent="center"
 		>
+			<ChessBoard />
 			<Text>{input}</Text>
 		</Box>
 	);

@@ -12,8 +12,12 @@ export default function App() {
 			process.exit();
 		}
 
-		if (!key.return) {
-			setInput(input);
+		if (key.return) {
+			setInput("");
+		} else if (key.backspace || key.delete) {
+			setInput((prevInput) => prevInput.slice(0, -1));
+		} else {
+			setInput((prevInput) => prevInput + input);
 		}
 	});
 

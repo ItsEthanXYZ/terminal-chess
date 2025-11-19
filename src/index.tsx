@@ -1,13 +1,19 @@
 import useStdoutDimensions from "@hooks/useStdoutDimensions";
 import { Box, render, Text, useInput } from "ink";
+import { useState } from "react";
 import Fullscreen from "./fullscreen";
 
 export default function App() {
 	const [columns, rows] = useStdoutDimensions();
+	const [input, setInput] = useState("");
 
 	useInput((input, key) => {
 		if (key.ctrl && input === "d") {
 			process.exit();
+		}
+
+		if (!key.return) {
+			setInput(input);
 		}
 	});
 
@@ -18,10 +24,10 @@ export default function App() {
 			paddingX={1}
 			margin={1}
 			borderStyle={"single"}
+			alignItems="center"
+			justifyContent="center"
 		>
-			<Text>
-				{columns}×{rows}
-			</Text>
+			<Text>{input}</Text>
 		</Box>
 	);
 }

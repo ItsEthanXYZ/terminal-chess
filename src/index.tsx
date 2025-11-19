@@ -8,7 +8,13 @@ export default function App() {
 	useInput((_input, _key) => {});
 
 	return (
-		<Box width={columns} height={rows} borderStyle={"single"}>
+		<Box
+			width={columns - 2}
+			height={rows - 2}
+			paddingX={1}
+			margin={1}
+			borderStyle={"single"}
+		>
 			<Text>
 				{columns}×{rows}
 			</Text>

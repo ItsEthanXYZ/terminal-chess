@@ -13,8 +13,9 @@
     "react-dom": "^19"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.3.6",
+    "@types/bun": "latest",
     "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "@types/bun": "latest"
+    "@types/react-dom": "^19"
   }
 }

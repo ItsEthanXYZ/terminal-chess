@@ -7,6 +7,7 @@
     "dev": "bun --hot src/index.tsx"
   },
   "dependencies": {
+    "chess.js": "^1.4.0",
     "ink": "^6.5.0",
     "react": "^19",
     "react-dom": "^19"

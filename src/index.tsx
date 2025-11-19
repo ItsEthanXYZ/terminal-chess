@@ -5,7 +5,11 @@ import Fullscreen from "./fullscreen";
 export default function App() {
 	const [columns, rows] = useStdoutDimensions();
 
-	useInput((_input, _key) => {});
+	useInput((input, key) => {
+		if (key.ctrl && input === "d") {
+			process.exit();
+		}
+	});
 
 	return (
 		<Box

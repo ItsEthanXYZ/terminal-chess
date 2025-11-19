@@ -1,23 +1,23 @@
-import {Box, render, Text, useInput} from 'ink';
-import Fullscreen from './fullscreen';
-import useStdoutDimensions from '@hooks/useStdoutDimensions';
+import useStdoutDimensions from "@hooks/useStdoutDimensions";
+import { Box, render, Text, useInput } from "ink";
+import Fullscreen from "./fullscreen";
 
 export default function App() {
-  const [columns, rows] = useStdoutDimensions();
+	const [columns, rows] = useStdoutDimensions();
 
-  useInput((_input, _key) => {});
+	useInput((_input, _key) => {});
 
 	return (
-    <Box width={columns} height={rows}>
-   		<Box
-         height={"100%"}
-         width={"100%"}
-         borderStyle={"single"}
-       >
-       	<Text>{columns}×{rows}</Text>
-      </Box>
-	 	</Box>
+		<Box width={columns} height={rows} borderStyle={"single"}>
+			<Text>
+				{columns}×{rows}
+			</Text>
+		</Box>
 	);
 }
 
-render(<Fullscreen><App /></Fullscreen>);
+render(
+	<Fullscreen>
+		<App />
+	</Fullscreen>,
+);

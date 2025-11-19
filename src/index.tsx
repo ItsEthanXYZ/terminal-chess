@@ -1,20 +1,23 @@
-import {useState, useEffect} from 'react';
-import {render, Text} from 'ink';
+import {Box, render, Text, useInput} from 'ink';
+import Fullscreen from './fullscreen';
+import useStdoutDimensions from '@hooks/useStdoutDimensions';
 
-const Counter = () => {
-	const [counter, setCounter] = useState(0);
+export default function App() {
+  const [columns, rows] = useStdoutDimensions();
 
-	useEffect(() => {
-		const timer = setInterval(() => {
-			setCounter(previousCounter => previousCounter + 1);
-		}, 100);
+  useInput((_input, _key) => {});
 
-		return () => {
-			clearInterval(timer);
-		};
-	}, []);
+	return (
+    <Box width={columns} height={rows}>
+   		<Box
+         height={"100%"}
+         width={"100%"}
+         borderStyle={"single"}
+       >
+       	<Text>{columns}×{rows}</Text>
+      </Box>
+	 	</Box>
+	);
+}
 
-	return <Text color="green">{counter} tests passed</Text>;
-};
-
-render(<Counter />);
+render(<Fullscreen><App /></Fullscreen>);

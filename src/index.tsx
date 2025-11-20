@@ -1,12 +1,12 @@
 import useStdoutDimensions from "@hooks/useStdoutDimensions";
-import { Box, render, Text, useInput } from "ink";
+import { Box, render, useInput } from "ink";
 import { useState } from "react";
-import { ChessBoard } from "./components.tsx/chessBoard";
+import { ChessBoard } from "./components/chessBoard";
 import Fullscreen from "./fullscreen";
 
 export default function App() {
 	const [columns, rows] = useStdoutDimensions();
-	const [input, setInput] = useState("");
+	const [_input, setInput] = useState("");
 
 	useInput((input, key) => {
 		if (key.ctrl && input === "d") {
@@ -32,8 +32,7 @@ export default function App() {
 			alignItems="center"
 			justifyContent="center"
 		>
-			<ChessBoard />
-			<Text>{input}</Text>
+			<ChessBoard size={1} />
 		</Box>
 	);
 }

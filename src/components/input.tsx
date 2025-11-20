@@ -3,14 +3,17 @@ import { useState } from "react";
 
 type InputProps = {
 	onSubmit: (value: string) => void;
+	validCommands?: string[];
 };
 
-export default function Input({ onSubmit }: InputProps) {
+export default function Input({ onSubmit, validCommands }: InputProps) {
 	const [value, setValue] = useState("");
 
 	useInput((input, key) => {
 		if (key.return) {
-			onSubmit(value);
+			if (!validCommands || validCommands.includes(value)) {
+				onSubmit(value);
+			}
 			setValue("");
 		} else if (key.backspace || key.delete) {
 			setValue((prev) => prev.slice(0, -1));
@@ -18,6 +21,12 @@ export default function Input({ onSubmit }: InputProps) {
 			setValue((prev) => prev + input);
 		}
 	});
+
+	const color = validCommands
+		? validCommands.includes(value)
+			? "green"
+			: "red"
+		: "white";
 
 	return (
 		<Box
@@ -27,7 +36,7 @@ export default function Input({ onSubmit }: InputProps) {
 			width="50%"
 			height={3}
 		>
-			<Text>{value}</Text>
+			<Text color={color}>{value}</Text>
 		</Box>
 	);
 }

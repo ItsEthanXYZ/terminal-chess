@@ -62,7 +62,7 @@ export default function App() {
 				</Box>
 				<Box borderStyle="single" flexGrow={1}></Box>
 			</Box>
-			<Input onSubmit={move} />
+			<Input onSubmit={move} validCommands={chess.moves()} />
 		</Box>
 	);
 }

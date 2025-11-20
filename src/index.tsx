@@ -1,13 +1,13 @@
 import useStdoutDimensions from "@hooks/useStdoutDimensions";
 import { Chess } from "chess.js";
-import { Box, render, useInput } from "ink";
+import { Box, render, Text, useInput } from "ink";
 import { useCallback, useMemo, useState } from "react";
 import { ChessBoard } from "./components/chessBoard";
 import Fullscreen from "./fullscreen";
 
 export default function App() {
 	const [columns, rows] = useStdoutDimensions();
-	const [_input, setInput] = useState("");
+	const [input, setInput] = useState("");
 	const [fen, setFen] = useState(new Chess().fen());
 
 	const chess = useMemo(() => {
@@ -16,7 +16,7 @@ export default function App() {
 		return c;
 	}, [fen]);
 
-	const onMove = useCallback(
+	const move = useCallback(
 		(san: string) => {
 			const c = new Chess();
 			c.load(fen);
@@ -49,13 +49,26 @@ export default function App() {
 		<Box
 			width={columns - 2}
 			height={rows - 2}
-			paddingX={1}
-			margin={1}
-			borderStyle={"single"}
+			borderStyle="single"
 			alignItems="center"
 			justifyContent="center"
+			flexDirection="column"
 		>
-			<ChessBoard chess={chess} size={1} />
+			<Box flexDirection="row" flexGrow={1} width="100%">
+				<Box paddingX={1}>
+					<ChessBoard chess={chess} size={1} />
+				</Box>
+				<Box borderStyle="single" flexGrow={1}></Box>
+			</Box>
+			<Box
+				borderStyle="single"
+				alignItems="center"
+				justifyContent="center"
+				width="50%"
+				height={3}
+			>
+				<Text>{input}</Text>
+			</Box>
 		</Box>
 	);
 }

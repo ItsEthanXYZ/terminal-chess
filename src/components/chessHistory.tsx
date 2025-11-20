@@ -1,5 +1,5 @@
 import { Chess } from "chess.js";
-import { Text } from "ink";
+import { Box, Text } from "ink";
 import { useMemo } from "react";
 
 type ChessHistoryProps = {
@@ -13,5 +13,42 @@ export function ChessHistory({ pgn }: ChessHistoryProps) {
 		return c.history();
 	}, [pgn]);
 
-	return <Text>{JSON.stringify(history)}</Text>;
+	const historyLines = [];
+	for (let i = 0; i < Math.ceil(history.length / 2); i++) {
+		const whiteMove = history[i * 2];
+		const blackMove = history[i * 2 + 1];
+		historyLines.push(
+			<HistoryLine
+				key={i}
+				index={i + 1}
+				whiteMove={whiteMove}
+				blackMove={blackMove}
+			/>,
+		);
+	}
+
+	return <Box flexDirection="column">{historyLines}</Box>;
+}
+
+type HistoryLineProps = {
+	index: number;
+	whiteMove?: string;
+	blackMove?: string;
+};
+export function HistoryLine({ index, whiteMove, blackMove }: HistoryLineProps) {
+	let str = `${index}.`;
+
+	if (whiteMove && blackMove) {
+		str += ` ${whiteMove.padEnd(8)} ${blackMove}`;
+	} else if (whiteMove) {
+		str += ` ${whiteMove}`;
+	} else if (blackMove) {
+		str += `.. ${blackMove}`;
+	}
+
+	return (
+		<Box flexDirection="row">
+			<Text>{str}</Text>
+		</Box>
+	);
 }

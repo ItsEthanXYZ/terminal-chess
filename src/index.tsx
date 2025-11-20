@@ -1,14 +1,38 @@
 import { Chess } from "chess.js";
-import { useScreenSize, withFullScreen } from "fullscreen-ink";
-import { Box, Text, useInput } from "ink";
-import { useCallback, useMemo, useState } from "react";
+import { Box, render, Text, useInput, useStdout } from "ink";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ChessBoard } from "./components/chessBoard";
 import { sizeToDimension } from "./lib/chess/board";
+
+function useScreenSize() {
+	const { stdout } = useStdout();
+	const [size, setSize] = useState({
+		width: stdout.columns,
+		height: stdout.rows,
+	});
+
+	useEffect(() => {
+		const onResize = () => {
+			setSize({
+				width: stdout.columns,
+				height: stdout.rows,
+			});
+		};
+
+		stdout.on("resize", onResize);
+		return () => {
+			stdout.off("resize", onResize);
+		};
+	}, [stdout]);
+
+	return size;
+}
 
 export default function App() {
 	const { height, width } = useScreenSize();
 	const [entry, setEntry] = useState("");
 	const [fen, setFen] = useState(new Chess().fen());
+	const [, setReady] = useState(false);
 
 	const chess = useMemo(() => {
 		const c = new Chess();
@@ -41,6 +65,11 @@ export default function App() {
 		},
 		[fen],
 	);
+
+	// Force immediate rerender on mount to fix layout
+	useEffect(() => {
+		setReady(true);
+	}, []);
 
 	useInput((input, key) => {
 		if (key.ctrl && input === "c") {
@@ -85,4 +114,22 @@ export default function App() {
 	);
 }
 
-withFullScreen(<App />, { exitOnCtrlC: false }).start();
+// Enter alternate buffer mode
+process.stdout.write("\x1b[?1049h");
+
+// Clear screen and move cursor to home position
+process.stdout.write("\x1b[2J\x1b[H");
+
+// Set stdin to raw mode and resume before rendering to ensure consistent layout
+if (process.stdin.setRawMode) {
+	process.stdin.setRawMode(true);
+}
+process.stdin.resume();
+
+const instance = render(<App />, { exitOnCtrlC: false });
+
+// Cleanup on exit
+instance.waitUntilExit().then(() => {
+	// Exit alternate buffer mode
+	process.stdout.write("\x1b[?1049l");
+});

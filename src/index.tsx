@@ -35,7 +35,7 @@ export default function App() {
 			try {
 				c.move(san);
 				setFen(c.fen());
-			} catch (error) {
+			} catch (_error) {
 				// Invalid move: ${san}
 			}
 		},

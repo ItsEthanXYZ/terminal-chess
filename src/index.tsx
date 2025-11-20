@@ -1,13 +1,12 @@
-import useStdoutDimensions from "@hooks/useStdoutDimensions";
 import { Chess } from "chess.js";
-import { Box, render, Text, useInput } from "ink";
+import { useScreenSize, withFullScreen } from "fullscreen-ink";
+import { Box, Text, useInput } from "ink";
 import { useCallback, useMemo, useState } from "react";
 import { ChessBoard } from "./components/chessBoard";
-import Fullscreen from "./fullscreen";
 import { sizeToDimension } from "./lib/chess/board";
 
 export default function App() {
-	const [columns, rows] = useStdoutDimensions();
+	const { height, width } = useScreenSize();
 	const [entry, setEntry] = useState("");
 	const [fen, setFen] = useState(new Chess().fen());
 
@@ -18,8 +17,6 @@ export default function App() {
 	}, [fen]);
 
 	const size = useMemo(() => {
-		const width = columns;
-		const height = rows;
 		for (let i = 2; i < 8; i++) {
 			const dim = sizeToDimension(i);
 			if (width >= dim.width && height >= dim.height) {
@@ -27,7 +24,7 @@ export default function App() {
 			}
 			return i - 1;
 		}
-	}, [columns, rows]);
+	}, [height, width]);
 
 	const move = useCallback(
 		(san: string) => {
@@ -46,7 +43,7 @@ export default function App() {
 	);
 
 	useInput((input, key) => {
-		if (key.ctrl && input === "d") {
+		if (key.ctrl && input === "c") {
 			process.exit();
 		}
 
@@ -62,8 +59,8 @@ export default function App() {
 
 	return (
 		<Box
-			width={columns}
-			height={rows}
+			width={width}
+			height={height}
 			borderStyle="single"
 			alignItems="center"
 			justifyContent="center"
@@ -88,8 +85,4 @@ export default function App() {
 	);
 }
 
-render(
-	<Fullscreen>
-		<App />
-	</Fullscreen>,
-);
+withFullScreen(<App />, { exitOnCtrlC: false }).start();

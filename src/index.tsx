@@ -8,7 +8,7 @@ import { sizeToDimension } from "./lib/chess/board";
 
 export default function App() {
 	const [columns, rows] = useStdoutDimensions();
-	const [input, setInput] = useState("");
+	const [entry, setEntry] = useState("");
 	const [fen, setFen] = useState(new Chess().fen());
 
 	const chess = useMemo(() => {
@@ -34,11 +34,12 @@ export default function App() {
 			const c = new Chess();
 			c.load(fen);
 
-			const move = c.move(san);
-			if (move) {
+			setEntry(san);
+			try {
+				c.move(san);
 				setFen(c.fen());
-			} else {
-				// illegal move, do nothing or show error
+			} catch (error) {
+				// Invalid move: ${san}
 			}
 		},
 		[fen],
@@ -50,11 +51,12 @@ export default function App() {
 		}
 
 		if (key.return) {
-			setInput("");
+			move(entry);
+			setEntry("");
 		} else if (key.backspace || key.delete) {
-			setInput((prevInput) => prevInput.slice(0, -1));
+			setEntry((prevInput) => prevInput.slice(0, -1));
 		} else {
-			setInput((prevInput) => prevInput + input);
+			setEntry((prevInput) => prevInput + input);
 		}
 	});
 
@@ -80,7 +82,7 @@ export default function App() {
 				width="50%"
 				height={3}
 			>
-				<Text>{input}</Text>
+				<Text>{entry}</Text>
 			</Box>
 		</Box>
 	);

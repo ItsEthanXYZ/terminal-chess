@@ -1,4 +1,4 @@
-import type { Color, PieceSymbol } from "chess.js";
+import type { Piece, PieceSymbol } from "chess.js";
 
 const pieceAsciiMap: Record<PieceSymbol, string> = {
 	p: ":p:",
@@ -9,9 +9,9 @@ const pieceAsciiMap: Record<PieceSymbol, string> = {
 	k: "+k+",
 };
 
-export function getPieceAscii(type: PieceSymbol, color: Color): string {
-	const ascii = pieceAsciiMap[type];
-	if (color === "w") {
+export function getPieceAscii(piece: Piece): string {
+	const ascii = pieceAsciiMap[piece.type];
+	if (piece.color === "w") {
 		return ascii.toUpperCase();
 	}
 	return ascii;

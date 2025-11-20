@@ -1,10 +1,13 @@
-import { Chess } from "chess.js";
+import type { Chess } from "chess.js";
 import { Box, Text } from "ink";
 import { getCharAt, sizeToDimension } from "@/lib/chess/board";
 
-export function ChessBoard({ size = 1 }: { size?: number }) {
-	const chess = new Chess();
+type ChessBoardProps = {
+	chess: Chess;
+	size?: number;
+};
 
+export function ChessBoard({ chess, size = 1 }: ChessBoardProps) {
 	const dimensions = sizeToDimension(size);
 
 	return (

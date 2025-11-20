@@ -1,12 +1,35 @@
 import useStdoutDimensions from "@hooks/useStdoutDimensions";
+import { Chess } from "chess.js";
 import { Box, render, useInput } from "ink";
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ChessBoard } from "./components/chessBoard";
 import Fullscreen from "./fullscreen";
 
 export default function App() {
 	const [columns, rows] = useStdoutDimensions();
 	const [_input, setInput] = useState("");
+	const [fen, setFen] = useState(new Chess().fen());
+
+	const chess = useMemo(() => {
+		const c = new Chess();
+		c.load(fen);
+		return c;
+	}, [fen]);
+
+	const onMove = useCallback(
+		(san: string) => {
+			const c = new Chess();
+			c.load(fen);
+
+			const move = c.move(san);
+			if (move) {
+				setFen(c.fen());
+			} else {
+				// illegal move, do nothing or show error
+			}
+		},
+		[fen],
+	);
 
 	useInput((input, key) => {
 		if (key.ctrl && input === "d") {
@@ -32,7 +55,7 @@ export default function App() {
 			alignItems="center"
 			justifyContent="center"
 		>
-			<ChessBoard size={1} />
+			<ChessBoard chess={chess} size={1} />
 		</Box>
 	);
 }

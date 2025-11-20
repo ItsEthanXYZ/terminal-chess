@@ -2,19 +2,14 @@ import { Chess } from "chess.js";
 import { Box, render, useInput } from "ink";
 import { useCallback, useMemo, useState } from "react";
 import { ChessBoard } from "./components/chessBoard";
+import { ChessHistory } from "./components/chessHistory";
 import Input from "./components/input";
 import useScreenSize from "./hooks/useScreenSize";
 import { sizeToDimension } from "./lib/chess/board";
 
 export default function App() {
 	const { height, width } = useScreenSize();
-	const [fen, setFen] = useState(new Chess().fen());
-
-	const chess = useMemo(() => {
-		const c = new Chess();
-		c.load(fen);
-		return c;
-	}, [fen]);
+	const [pgn, setPgn] = useState("");
 
 	const size = useMemo(() => {
 		for (let i = 2; i < 8; i++) {
@@ -26,19 +21,22 @@ export default function App() {
 		}
 	}, [height, width]);
 
+	const chess = useMemo(() => {
+		const newChess = new Chess();
+		newChess.loadPgn(pgn);
+		return newChess;
+	}, [pgn]);
+
 	const move = useCallback(
 		(san: string) => {
-			const c = new Chess();
-			c.load(fen);
-
 			try {
-				c.move(san);
-				setFen(c.fen());
+				chess.move(san);
+				setPgn(chess.pgn());
 			} catch (_error) {
 				// Invalid move: ${san}
 			}
 		},
-		[fen],
+		[chess],
 	);
 
 	useInput((input, key) => {
@@ -60,7 +58,9 @@ export default function App() {
 				<Box alignItems="center" justifyContent="center" paddingX={1}>
 					<ChessBoard chess={chess} size={size} />
 				</Box>
-				<Box borderStyle="single" flexGrow={1}></Box>
+				<Box borderStyle="single" flexGrow={1}>
+					<ChessHistory pgn={pgn} />
+				</Box>
 			</Box>
 			<Input onSubmit={move} validCommands={chess.moves()} />
 		</Box>

@@ -4,6 +4,7 @@ import { Box, render, Text, useInput } from "ink";
 import { useCallback, useMemo, useState } from "react";
 import { ChessBoard } from "./components/chessBoard";
 import Fullscreen from "./fullscreen";
+import { sizeToDimension } from "./lib/chess/board";
 
 export default function App() {
 	const [columns, rows] = useStdoutDimensions();
@@ -15,6 +16,18 @@ export default function App() {
 		c.load(fen);
 		return c;
 	}, [fen]);
+
+	const size = useMemo(() => {
+		const width = columns;
+		const height = rows;
+		for (let i = 2; i < 8; i++) {
+			const dim = sizeToDimension(i);
+			if (width >= dim.width && height >= dim.height) {
+				continue;
+			}
+			return i - 1;
+		}
+	}, [columns, rows]);
 
 	const move = useCallback(
 		(san: string) => {
@@ -47,8 +60,8 @@ export default function App() {
 
 	return (
 		<Box
-			width={columns - 2}
-			height={rows - 2}
+			width={columns}
+			height={rows}
 			borderStyle="single"
 			alignItems="center"
 			justifyContent="center"
@@ -56,7 +69,7 @@ export default function App() {
 		>
 			<Box flexDirection="row" flexGrow={1} width="100%">
 				<Box alignItems="center" justifyContent="center" paddingX={1}>
-					<ChessBoard chess={chess} size={1} />
+					<ChessBoard chess={chess} size={size} />
 				</Box>
 				<Box borderStyle="single" flexGrow={1}></Box>
 			</Box>

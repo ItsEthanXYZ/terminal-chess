@@ -1,13 +1,13 @@
 import { Chess } from "chess.js";
-import { Box, render, Text, useInput } from "ink";
+import { Box, render, useInput } from "ink";
 import { useCallback, useMemo, useState } from "react";
 import { ChessBoard } from "./components/chessBoard";
+import Input from "./components/input";
 import useScreenSize from "./hooks/useScreenSize";
 import { sizeToDimension } from "./lib/chess/board";
 
 export default function App() {
 	const { height, width } = useScreenSize();
-	const [entry, setEntry] = useState("");
 	const [fen, setFen] = useState(new Chess().fen());
 
 	const chess = useMemo(() => {
@@ -31,7 +31,6 @@ export default function App() {
 			const c = new Chess();
 			c.load(fen);
 
-			setEntry(san);
 			try {
 				c.move(san);
 				setFen(c.fen());
@@ -45,15 +44,6 @@ export default function App() {
 	useInput((input, key) => {
 		if (key.ctrl && input === "c") {
 			process.exit();
-		}
-
-		if (key.return) {
-			move(entry);
-			setEntry("");
-		} else if (key.backspace || key.delete) {
-			setEntry((prevInput) => prevInput.slice(0, -1));
-		} else {
-			setEntry((prevInput) => prevInput + input);
 		}
 	});
 
@@ -72,15 +62,7 @@ export default function App() {
 				</Box>
 				<Box borderStyle="single" flexGrow={1}></Box>
 			</Box>
-			<Box
-				borderStyle="single"
-				alignItems="center"
-				justifyContent="center"
-				width="50%"
-				height={3}
-			>
-				<Text>{entry}</Text>
-			</Box>
+			<Input onSubmit={move} />
 		</Box>
 	);
 }

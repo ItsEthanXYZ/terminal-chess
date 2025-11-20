@@ -85,26 +85,6 @@ export default function App() {
 	);
 }
 
-// Set stdin to raw mode and resume
-if (process.stdin.setRawMode) {
-	process.stdin.setRawMode(true);
-}
-process.stdin.resume();
-
-// Render to a hidden buffer first
 const instance = render(<App />, { exitOnCtrlC: false });
-
-// Wait a tick for the first render to complete
-await new Promise((resolve) => setImmediate(resolve));
-
-// Now enter alternate buffer mode
 process.stdout.write("\x1b[?1049h\x1b[2J\x1b[H");
-
-// Force a rerender to display in the alternate buffer
 instance.rerender(<App />);
-
-// Cleanup on exit
-instance.waitUntilExit().then(() => {
-	// Exit alternate buffer mode
-	process.stdout.write("\x1b[?1049l");
-});

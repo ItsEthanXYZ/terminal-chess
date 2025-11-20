@@ -32,7 +32,6 @@ export default function App() {
 	const { height, width } = useScreenSize();
 	const [entry, setEntry] = useState("");
 	const [fen, setFen] = useState(new Chess().fen());
-	const [, setReady] = useState(false);
 
 	const chess = useMemo(() => {
 		const c = new Chess();
@@ -65,11 +64,6 @@ export default function App() {
 		},
 		[fen],
 	);
-
-	// Force immediate rerender on mount to fix layout
-	useEffect(() => {
-		setReady(true);
-	}, []);
 
 	useInput((input, key) => {
 		if (key.ctrl && input === "c") {
@@ -114,19 +108,27 @@ export default function App() {
 	);
 }
 
-// Enter alternate buffer mode
-process.stdout.write("\x1b[?1049h");
-
-// Clear screen and move cursor to home position
-process.stdout.write("\x1b[2J\x1b[H");
-
-// Set stdin to raw mode and resume before rendering to ensure consistent layout
+// Set stdin to raw mode and resume
 if (process.stdin.setRawMode) {
 	process.stdin.setRawMode(true);
 }
 process.stdin.resume();
 
-const instance = render(<App />, { exitOnCtrlC: false });
+// Render to a hidden buffer first
+const instance = render(<App />, {
+	exitOnCtrlC: false,
+	patchConsole: false,
+});
+
+// Wait a tick for the first render to complete
+await new Promise((resolve) => setImmediate(resolve));
+
+// Now enter alternate buffer mode and show the output
+process.stdout.write("\x1b[?1049h");
+process.stdout.write("\x1b[2J\x1b[H");
+
+// Force a rerender to display in the alternate buffer
+instance.rerender(<App />);
 
 // Cleanup on exit
 instance.waitUntilExit().then(() => {

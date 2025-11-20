@@ -1,32 +1,9 @@
 import { Chess } from "chess.js";
-import { Box, render, Text, useInput, useStdout } from "ink";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Box, render, Text, useInput } from "ink";
+import { useCallback, useMemo, useState } from "react";
 import { ChessBoard } from "./components/chessBoard";
+import useScreenSize from "./hooks/useScreenSize";
 import { sizeToDimension } from "./lib/chess/board";
-
-function useScreenSize() {
-	const { stdout } = useStdout();
-	const [size, setSize] = useState({
-		width: stdout.columns,
-		height: stdout.rows,
-	});
-
-	useEffect(() => {
-		const onResize = () => {
-			setSize({
-				width: stdout.columns,
-				height: stdout.rows,
-			});
-		};
-
-		stdout.on("resize", onResize);
-		return () => {
-			stdout.off("resize", onResize);
-		};
-	}, [stdout]);
-
-	return size;
-}
 
 export default function App() {
 	const { height, width } = useScreenSize();

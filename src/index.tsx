@@ -115,17 +115,13 @@ if (process.stdin.setRawMode) {
 process.stdin.resume();
 
 // Render to a hidden buffer first
-const instance = render(<App />, {
-	exitOnCtrlC: false,
-	patchConsole: false,
-});
+const instance = render(<App />, { exitOnCtrlC: false });
 
 // Wait a tick for the first render to complete
 await new Promise((resolve) => setImmediate(resolve));
 
-// Now enter alternate buffer mode and show the output
-process.stdout.write("\x1b[?1049h");
-process.stdout.write("\x1b[2J\x1b[H");
+// Now enter alternate buffer mode
+process.stdout.write("\x1b[?1049h\x1b[2J\x1b[H");
 
 // Force a rerender to display in the alternate buffer
 instance.rerender(<App />);

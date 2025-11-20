@@ -55,7 +55,7 @@ export default function App() {
 			flexDirection="column"
 		>
 			<Box flexDirection="row" flexGrow={1} width="100%">
-				<Box paddingX={1}>
+				<Box alignItems="center" justifyContent="center" paddingX={1}>
 					<ChessBoard chess={chess} size={1} />
 				</Box>
 				<Box borderStyle="single" flexGrow={1}></Box>
